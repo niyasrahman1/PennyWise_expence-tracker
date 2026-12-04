@@ -34,6 +34,16 @@ describe('API security foundation', () => {
     expect(response.headers['x-content-type-options']).toBe('nosniff');
   });
 
+  test('AI chat endpoints are no longer available', async () => {
+    const [chatResponse, historyResponse] = await Promise.all([
+      request(app).post('/api/ai/chat').send({ message: 'Hello' }),
+      request(app).get('/api/ai/chats'),
+    ]);
+
+    expect(chatResponse.status).toBe(404);
+    expect(historyResponse.status).toBe(404);
+  });
+
   test('protected profile route rejects requests without an access token', async () => {
     const response = await request(app).get('/api/auth/me');
     expect(response.status).toBe(401);

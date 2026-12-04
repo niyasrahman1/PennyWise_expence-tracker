@@ -8,7 +8,6 @@ const authRoutes = require('./routes/authRoutes');
 const budgetRoutes = require('./routes/budgetRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const transactionRoutes = require('./routes/transactionRoutes');
-const aiRoutes = require('./routes/aiRoutes');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const { AppError } = require('./utils/AppError');
 
@@ -37,7 +36,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/budgets', budgetRoutes);
 app.use('/api/categories', categoryRoutes);
-app.use('/api/ai', aiRoutes);
 app.use((req, res, next) => next(new AppError(404, 'Route not found')));
 app.use(notFoundHandler);
 app.use(errorHandler);

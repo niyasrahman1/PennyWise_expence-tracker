@@ -1,15 +1,5 @@
 const { z } = require('zod');
 
-function isLocalOllamaUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:'
-      && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
-  } catch {
-    return false;
-  }
-}
-
 const runtimeSchema = z.object({
   MONGODB_URI: z.string().min(1, 'MONGODB_URI is required'),
   JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
@@ -19,10 +9,6 @@ const runtimeSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   JWT_ACCESS_TTL: z.string().default('15m'),
   JWT_REFRESH_TTL: z.string().default('7d'),
-  OLLAMA_BASE_URL: z.string().url()
-    .default('http://127.0.0.1:11434')
-    .refine(isLocalOllamaUrl, 'OLLAMA_BASE_URL must use a loopback address'),
-  OLLAMA_MODEL: z.string().trim().min(1).max(100).default('llama3.2'),
 });
 
 function getRuntimeConfig() {
@@ -48,16 +34,4 @@ function getTokenConfig() {
   return parsed.data;
 }
 
-function getOllamaConfig() {
-  const parsed = runtimeSchema.pick({
-    OLLAMA_BASE_URL: true,
-    OLLAMA_MODEL: true,
-  }).safeParse(process.env);
-  if (!parsed.success) {
-    const details = parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ');
-    throw new Error(`Invalid local AI configuration: ${details}`);
-  }
-  return parsed.data;
-}
-
-module.exports = { getOllamaConfig, getRuntimeConfig, getTokenConfig };
+module.exports = { getRuntimeConfig, getTokenConfig };

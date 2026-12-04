@@ -9,7 +9,6 @@ const navigation = [
   { to: '/transactions', label: 'Transactions', icon: 'card' },
   { to: '/budgets', label: 'Budgets', icon: 'chart' },
   { to: '/categories', label: 'Categories', icon: 'tag' },
-  { to: '/ai-assistant', label: 'AI Assistant', icon: 'spark' },
 ];
 
 export default function DashboardSidebar() {
