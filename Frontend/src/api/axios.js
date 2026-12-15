@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const baseURL = import.meta.env.VITE_API_URL || (isLocalHost ? 'http://localhost:5001/api' : '/api');
 const api = axios.create({ baseURL, withCredentials: true });
 let accessToken = null;
 let refreshRequest = null;
