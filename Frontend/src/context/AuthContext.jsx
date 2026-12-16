@@ -9,8 +9,7 @@ function restoreSession() {
     restoreSessionRequest = (async () => {
       const refreshResponse = await api.post('/auth/refresh');
       setAccessToken(refreshResponse.data.accessToken);
-      const profileResponse = await api.get('/auth/me');
-      return profileResponse.data.user;
+      return refreshResponse.data.user;
     })().finally(() => {
       restoreSessionRequest = null;
     });
