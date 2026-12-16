@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import api from '../api/axios.js';
 import Icon from './Icons.jsx';
 import { amountToPaise, formatCurrency } from '../formatters.js';
@@ -31,6 +32,14 @@ export default function TransactionForm({
   const [budgetRetry, setBudgetRetry] = useState(0);
   const [showBudgetConfirm, setShowBudgetConfirm] = useState(false);
   const options = categories[type] || [];
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -131,7 +140,7 @@ export default function TransactionForm({
     await submitTransaction(payload);
   }
 
-  return (
+  return createPortal(
     <>
       <div className="modal-backdrop" onMouseDown={(event) => {
         if (event.target === event.currentTarget) onCancel();
@@ -235,6 +244,7 @@ export default function TransactionForm({
           </section>
         </div>
       )}
-    </>
+    </>,
+    document.body,
   );
 }
