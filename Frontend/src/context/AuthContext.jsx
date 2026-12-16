@@ -21,6 +21,7 @@ function restoreSession() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [connectionError, setConnectionError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -28,9 +29,19 @@ export function AuthProvider({ children }) {
       .then((restoredUser) => {
         if (active) setUser(restoredUser);
       })
-      .catch(() => {
+      .catch((error) => {
         setAccessToken(null);
-        if (active) setUser(null);
+        if (active) {
+          setUser(null);
+          if (error.response?.status !== 401) {
+            setConnectionError(
+              error.response?.data?.message
+                || (error.request
+                  ? 'Unable to connect to the backend. Check the API URL and server status.'
+                  : error.message),
+            );
+          }
+        }
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -48,6 +59,7 @@ export function AuthProvider({ children }) {
     const response = await api.post(endpoint, credentials);
     setAccessToken(response.data.accessToken);
     setUser(response.data.user);
+    setConnectionError('');
     return response.data.user;
   }, []);
 
@@ -63,7 +75,10 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ user, isLoading, login, register, logout }), [user, isLoading, login, register, logout]);
+  const value = useMemo(
+    () => ({ user, isLoading, connectionError, login, register, logout }),
+    [user, isLoading, connectionError, login, register, logout],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

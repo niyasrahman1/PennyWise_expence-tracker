@@ -1,8 +1,9 @@
 import axios from 'axios';
 
 const isLocalHost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-const baseURL = import.meta.env.VITE_API_URL || (isLocalHost ? 'http://localhost:5001/api' : '/api');
-const api = axios.create({ baseURL, withCredentials: true });
+const baseURL = import.meta.env.VITE_API_URL?.trim()
+  || (isLocalHost ? 'http://localhost:5001/api' : '');
+const api = axios.create({ baseURL: baseURL || undefined, withCredentials: true });
 let accessToken = null;
 let refreshRequest = null;
 
@@ -11,6 +12,9 @@ export function setAccessToken(token) {
 }
 
 api.interceptors.request.use((config) => {
+  if (!baseURL) {
+    return Promise.reject(new Error('The backend API URL is not configured. Set VITE_API_URL to your backend URL ending in /api.'));
+  }
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }

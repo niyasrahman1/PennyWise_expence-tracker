@@ -3,9 +3,14 @@ function isTrustedOrigin(origin) {
     return false;
   }
 
-  const configuredOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
-  if (origin === configuredOrigin) {
-    return true;
+  try {
+    const requestOrigin = new URL(origin).origin;
+    const configuredOrigin = new URL(process.env.CLIENT_ORIGIN || 'http://localhost:5173').origin;
+    if (requestOrigin === configuredOrigin) {
+      return true;
+    }
+  } catch {
+    return false;
   }
 
   if (process.env.NODE_ENV === 'production') {

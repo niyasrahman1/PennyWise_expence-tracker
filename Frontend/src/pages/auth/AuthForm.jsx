@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 export default function AuthForm({ mode }) {
   const isRegister = mode === 'register';
   const isForgot = mode === 'forgot';
-  const { login, register } = useAuth();
+  const { login, register, connectionError } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [errorMessage, setErrorMessage] = useState('');
@@ -38,7 +38,12 @@ export default function AuthForm({ mode }) {
       else await login(credentials);
       navigate('/', { replace: true });
     } catch (error) {
-      setErrorMessage(error.response?.data?.message || 'Unable to sign in right now. Please try again.');
+      setErrorMessage(
+        error.response?.data?.message
+          || (error.request
+            ? 'Unable to connect to the backend. Check the API URL and server status.'
+            : error.message || 'Unable to sign in right now. Please try again.'),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -49,6 +54,7 @@ export default function AuthForm({ mode }) {
       <div className="auth-kicker"><span className="status-dot" /> YOUR CALMER MONEY LIFE</div>
       <h1>{title}</h1>
       <p className="auth-subtitle">{subtitle}</p>
+      {connectionError && <p className="auth-message auth-error" role="alert">{connectionError}</p>}
       <form className="auth-form" onSubmit={handleSubmit}>
         {isRegister && <label>Full name<div className="input-wrap"><Icon name="user" size={18} /><input name="name" type="text" placeholder="Jamie Davis" autoComplete="name" value={form.name} onChange={updateField} required minLength={2} maxLength={80} /></div></label>}
         <label>Email address<div className="input-wrap"><Icon name="mail" size={18} /><input name="email" type="email" placeholder="you@example.com" autoComplete="email" value={form.email} onChange={updateField} required maxLength={254} /></div></label>

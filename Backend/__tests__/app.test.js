@@ -68,6 +68,25 @@ describe('API security foundation', () => {
     expect(response.status).toBe(403);
   });
 
+  test('production auth requests allow the configured origin when it has a trailing slash', async () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    const previousClientOrigin = process.env.CLIENT_ORIGIN;
+    process.env.NODE_ENV = 'production';
+    process.env.CLIENT_ORIGIN = 'https://penny-wise-expence-tracker-three.vercel.app/';
+
+    try {
+      const response = await request(app)
+        .post('/api/auth/refresh')
+        .set('Origin', 'https://penny-wise-expence-tracker-three.vercel.app');
+
+      expect(response.status).toBe(401);
+      expect(response.headers['access-control-allow-origin']).toBe('https://penny-wise-expence-tracker-three.vercel.app');
+    } finally {
+      process.env.NODE_ENV = previousNodeEnv;
+      process.env.CLIENT_ORIGIN = previousClientOrigin;
+    }
+  });
+
   test('local Vite origins using loopback IPs and alternate ports are allowed in development', async () => {
     const response = await request(app)
       .post('/api/auth/refresh')
