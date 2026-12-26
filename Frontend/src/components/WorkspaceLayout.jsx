@@ -1,11 +1,14 @@
+import { useLocation } from 'react-router-dom';
 import DashboardSidebar from './DashboardSidebar.jsx';
 import WorkspaceSearch from './WorkspaceSearch.jsx';
 
 export default function WorkspaceLayout({ title, description, action, children }) {
+  const location = useLocation();
+
   return (
-    <div className="app-shell page-enter dashboard-redesign">
+    <div className="app-shell dashboard-redesign">
       <DashboardSidebar />
-      <main className="main-content workspace-page">
+      <main className="main-content workspace-page page-transition" key={location.pathname}>
         <header className="topbar">
           <div className="breadcrumb">Workspace <span>/</span> <strong>{title}</strong></div>
           <div className="topbar-actions">

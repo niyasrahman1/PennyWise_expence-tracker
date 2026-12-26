@@ -2,6 +2,7 @@ import {
   FiArrowUpRight,
   FiBell,
   FiBriefcase,
+  FiCamera,
   FiChevronDown,
   FiCoffee,
   FiCreditCard,
@@ -20,7 +21,7 @@ import {
   FiTrendingUp,
   FiUser,
 } from 'react-icons/fi';
-import { FaCarSide, FaUtensils } from 'react-icons/fa';
+import { FaCarSide, FaPiggyBank, FaUtensils } from 'react-icons/fa';
 import { PiBasketLight, PiSparkle } from 'react-icons/pi';
 
 const icons = {
@@ -29,7 +30,9 @@ const icons = {
   basket: PiBasketLight,
   bell: FiBell,
   briefcase: FiBriefcase,
+  camera: FiCamera,
   car: FaCarSide,
+  piggy: FaPiggyBank,
   chart: FiTrendingUp,
   coffee: FiCoffee,
   down: FiChevronDown,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../api/axios.js';
 import Icon from '../components/Icons.jsx';
@@ -37,6 +37,9 @@ export default function TransactionsPage() {
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [scanningBill, setScanningBill] = useState(false);
+  const [scanToast, setScanToast] = useState(null);
+  const billInputRef = useRef(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -135,11 +138,68 @@ export default function TransactionsPage() {
     category: searchParams.get('category') || '',
   } : null);
 
+  function showToast(message, isError = false) {
+    setScanToast({ message, isError });
+    window.setTimeout(() => {
+      setScanToast(null);
+    }, 4500);
+  }
+
+  async function handleBillUpload(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setScanningBill(true);
+    setPageError('');
+    try {
+      const { createWorker } = await import('tesseract.js');
+      const worker = await createWorker('eng');
+      const result = await worker.recognize(file);
+      await worker.terminate();
+
+      const extractedText = result?.data?.text || '';
+      const response = await api.post('/transactions/scan-bill', { text: extractedText });
+      const created = response.data.transaction;
+      showToast(
+        `Bill saved: ${created.note || created.category} (${formatCurrency(created.amountPaise)}) under ${created.category}`,
+      );
+      await loadData();
+    } catch (error) {
+      showToast(getErrorMessage(error), true);
+    } finally {
+      setScanningBill(false);
+    }
+  }
+
   return (
     <WorkspaceLayout
       title="Transactions"
       description="Every income and expense, easy to find and manage."
-      action={<button type="button" className="primary-button" onClick={openNewForm}><Icon name="plus" size={17} /> Add transaction</button>}
+      action={(
+        <div className="heading-action-group">
+          <input
+            ref={billInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={handleBillUpload}
+          />
+          <button
+            type="button"
+            className="scan-bill-button"
+            disabled={scanningBill}
+            onClick={() => billInputRef.current?.click()}
+          >
+            <Icon name="camera" size={16} />
+            {scanningBill ? 'Scanning bill…' : 'Scan bill'}
+          </button>
+          <button type="button" className="primary-button" onClick={openNewForm}>
+            <Icon name="plus" size={17} /> Add transaction
+          </button>
+        </div>
+      )}
     >
       <section className="panel workspace-panel">
         <div className="workspace-toolbar">
@@ -213,6 +273,11 @@ export default function TransactionsPage() {
           submitting={saving}
           error={formError}
         />
+      )}
+      {scanToast && (
+        <div className={`scan-toast${scanToast.isError ? ' error' : ''}`} role="status">
+          {scanToast.message}
+        </div>
       )}
     </WorkspaceLayout>
   );

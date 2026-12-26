@@ -6,6 +6,7 @@ import CategoriesPage from './pages/CategoriesPage.jsx';
 import LoginPage from './pages/auth/LoginPage.jsx';
 import RegisterPage from './pages/auth/RegisterPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import SavingsPage from './pages/SavingsPage.jsx';
 import TransactionsPage from './pages/TransactionsPage.jsx';
 
 export default function App() {
@@ -14,6 +15,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
         <Route path="/transactions" element={<ProtectedRoute><TransactionsPage /></ProtectedRoute>} />
+        <Route path="/savings" element={<ProtectedRoute><SavingsPage /></ProtectedRoute>} />
         <Route path="/budgets" element={<ProtectedRoute><BudgetsPage /></ProtectedRoute>} />
         <Route path="/categories" element={<ProtectedRoute><CategoriesPage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
